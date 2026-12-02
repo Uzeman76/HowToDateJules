@@ -332,14 +332,14 @@
                                            Margin="12,0,0,0" />
                             </StackPanel>
 
-                            <!-- 3. Sexe -->
-                            <TextBlock Text="3. CHOISISSEZ VOTRE SEXE :"
+                            <!-- 3. Genre -->
+                            <TextBlock Text="3. CHOISISSEZ VOTRE GENRE :"
                                        FontFamily="{StaticResource PixelFont}"
                                        FontSize="15"
                                        FontWeight="Bold"
                                        Foreground="#4CC9F0"
                                        Margin="0,0,0,8" />
-                            <UniformGrid Columns="3" Margin="0,0,0,18">
+                            <UniformGrid Columns="3" Margin="0,0,0,8">
                                 <Button x:Name="GenderBtnHomme"
                                         Style="{StaticResource PixelButtonStyle}"
                                         Margin="0,0,8,0"
@@ -356,6 +356,33 @@
                                         Content="[3] ⚧ Non-binaire"
                                         Click="GenderBtnNb_Click" />
                             </UniformGrid>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <TextBlock Text="Identité spécifique (options 4-15) :"
+                                           FontFamily="{StaticResource PixelFont}"
+                                           FontSize="13"
+                                           Foreground="#D4C2E5"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0" />
+                                <ComboBox x:Name="ExtendedGenderComboBox"
+                                          Width="290"
+                                          FontFamily="{StaticResource PixelFont}"
+                                          FontSize="13"
+                                          SelectionChanged="ExtendedGenderComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="— Sélection rapide ci-dessus —" IsSelected="True" />
+                                    <ComboBoxItem Content="Homme trans" />
+                                    <ComboBoxItem Content="Femme trans" />
+                                    <ComboBoxItem Content="Genderfluid" />
+                                    <ComboBoxItem Content="Genderqueer" />
+                                    <ComboBoxItem Content="Agenre" />
+                                    <ComboBoxItem Content="Bigender" />
+                                    <ComboBoxItem Content="Demiboy" />
+                                    <ComboBoxItem Content="Demigirl" />
+                                    <ComboBoxItem Content="Androgyne" />
+                                    <ComboBoxItem Content="Neutrois" />
+                                    <ComboBoxItem Content="Two-Spirit" />
+                                    <ComboBoxItem Content="Autre identité / préfère ne pas préciser" />
+                                </ComboBox>
+                            </StackPanel>
 
                             <!-- Message d'erreur ou Easter Egg -->
                             <Border x:Name="CreationAlertBorder"
@@ -558,7 +585,7 @@
                                            FontSize="16"
                                            FontWeight="Bold"
                                            Foreground="#FFD166" />
-                                <TextBlock Text="[Souris ou touches 1 • 2 • 3]"
+                                <TextBlock Text="[Souris ou touches 1 à 4]"
                                            FontFamily="{StaticResource PixelFont}"
                                            FontSize="12"
                                            Foreground="#B8A9C9"

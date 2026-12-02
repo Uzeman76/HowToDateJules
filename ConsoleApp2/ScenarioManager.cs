@@ -278,6 +278,12 @@ public static class ScenarioManager
             CreerFichierEcole(ecolePath);
         }
 
+        string examPath = GetScenarioFilePath("situation_exam.txt");
+        if (!File.Exists(examPath))
+        {
+            CreerFichierExam(examPath);
+        }
+
         string maisonPath = GetScenarioFilePath("situation_maison.txt");
         if (!File.Exists(maisonPath))
         {
@@ -301,6 +307,7 @@ Choix:
 1 | ""Oui c'est bien moi ! Merci pour le réflexe, Jules."" -> 2 | +15
 2 | ""Un vrai ninja ! Tu sauves des cafés toute la journée ?"" -> 3 | +10
 3 | ""Attention où tu marches quand même..."" -> 4 | -20
+4 | ""C'est super de ton côté !"" -> 5 | 0
 
 === SITUATION 2 ===
 Titre: Le stand de glaces
@@ -311,6 +318,7 @@ Choix:
 1 | ""Avec grand plaisir, je choisis le parfum !"" -> 5 | +20
 2 | ""Seulement si c'est toi qui régales."" -> 5 | +10
 3 | ""Non merci, je fais attention à ma ligne."" -> 5 | -10
+4 | ""Tu veux un dessert après ?"" -> 5 | 0
 
 === SITUATION 3 ===
 Titre: La touche d'humour
@@ -321,6 +329,7 @@ Choix:
 1 | ""Pour toi Jules, j'ai tout mon temps !"" -> 5 | +25
 2 | ""Juste quelques minutes alors..."" -> 5 | +10
 3 | ""Bof, marcher ça fatigue."" -> 4 | -15
+4 | ""Alors si tu promets de bien faire ! :)"" -> EXAMEN | 0
 
 === SITUATION 4 ===
 Titre: Ambiance glaciale
@@ -343,6 +352,49 @@ Suivant: situation_ecole.txt
         File.WriteAllText(path, contenu, Encoding.UTF8);
     }
 
+    public static void CreerFichierExam(string path)
+    {
+        string contenu = @"TITRE_DATE: L'Examen Final - Séquence d'examen
+SUIVANT: situation_maison.txt
+
+=== SITUATION 6 ===
+Titre: Les examens de fin de semestre
+Texte:
+Jules entre dans la classe et pose son stylo sur le bureau. Il prend une grande respiration, mais te regarde en souriant :
+""Je sais que tu as des examens cette semaine. Ne t'inquiète pas, je m'occupe de toi ! Tu auras tout ce qu'il faut pour réussir.""
+Il te remet quelques notes et des conseils personnalisés.
+Choix:
+1 | ""Wow merci Jules ! Je vais les utiliser !"" -> 7 | +30
+2 | ""Merci mais je dois faire par moi-même."" -> 8 | 0
+3 | ""T'as confiance en toi pour de bon ?"" -> 9 | -10
+
+=== SITUATION 7 ===
+Titre: L'examen réussi
+Texte:
+Tu passes l'examen avec un excellent résultat grâce aux conseils de Jules. Il sourit à chaque fois que tu lui en parles.
+Jules a retrouvé confiance en toi, et votre complicité grandit jour après jour !
+Fin: Vous passez tous les deux l'examen en tête à tête !
+Suivant: situation_maison.txt
+
+=== SITUATION 8 ===
+Titre: L'examen solo
+Texte:
+Tu passes ton examen sans aide extérieure. Jules reste observateur et souriant, fasciné par ta persévérance.
+Il te dit : ""Bravo ! C'est impressionnant de faire preuve d'autonomie.""
+Fin: Tu as réussi l'examen de manière autonome !
+Suivant: situation_maison.txt
+
+=== SITUATION 9 ===
+Titre: Le scepticisme de Jules
+Texte:
+Jules reste un peu frustré mais te regarde avec détermination. Il finit par accepter ta décision et te dit :
+""Bon d'accord... Mais tu sais que t'as toujours mon dos si tu as besoin d'aide !""
+Fin: Tu as réussi l'examen toute seule, Jules reste étonné !
+Suivant: situation_maison.txt
+";
+        File.WriteAllText(path, contenu, Encoding.UTF8);
+    }
+
     public static void CreerFichierEcole(string path)
     {
         string contenu = @"TITRE_DATE: Une Journée à l'École
@@ -356,7 +408,7 @@ Jules t'attendait, appuyé contre le mur avec une briquette de jus pour toi !
 ""Coucou {nom} ! J'espérais tellement te croiser avant le premier cours...""
 Choix:
 1 | Lui faire un grand sourire et accepter le jus avec tendresse -> 2 | +20
-2 | Rougir et le remercier timidement -> 2 | +10
+2 | Rougir et le remercier timidement -> 2 | 0
 3 | ""Encore toi ? Tu me suis partout ma parole !"" -> 3 | -20
 
 === SITUATION 2 ===
@@ -366,7 +418,7 @@ Pendant le cours de sciences, le professeur demande de se mettre en binôme pour
 Jules te fait un signe discret depuis l'autre bout de la salle en pointant la chaise à côté de lui.
 Choix:
 1 | Le rejoindre aussitôt avec enthousiasme -> 4 | +20
-2 | Hésiter pour le faire mariner un peu avant de le rejoindre -> 4 | +5
+2 | Hésiter pour le faire mariner un peu avant de le rejoindre -> 4 | 0
 3 | Choisir quelqu'un d'autre pour le rendre jaloux -> 5 | -25
 
 === SITUATION 3 ===
@@ -378,6 +430,7 @@ Il range son jus et file en classe la tête basse.
 Choix:
 1 | Le rattraper par le bras pour t'excuser -> 4 | +10
 2 | Hausser les épaules et aller en cours sans un mot -> 5 | -20
+3 | Proposer poliment de passer à autre chose -> 4 | 0
 
 === SITUATION 4 ===
 Titre: Pause déjeuner sur le toit
@@ -387,7 +440,7 @@ Le vent souffle doucement dans ses cheveux.
 ""Tu sais {nom}... Depuis qu'on s'est croisés au parc, tu es tout le temps dans mes pensées.""
 Choix:
 1 | ""Moi aussi Jules, tu as volé mon cœur..."" -> 6 | +25
-2 | ""Tu es vraiment un grand romantique Jules !"" -> 6 | +15
+2 | ""Tu es vraiment un grand romantique Jules !"" -> 6 | 0
 3 | ""Désolé(e), j'étais concentré(e) sur mon sandwich."" -> 5 | -20
 
 === SITUATION 5 ===
@@ -424,8 +477,8 @@ Des bougies sont allumées sur la table basse, une musique de jazz feutrée rés
 ""Entre {nom}... Tu es magnifique ce soir. J'ai préparé un petit dîner rien que pour nous deux.""
 Choix:
 1 | Le complimenter sur la décoration tamisée et enlever ton manteau -> 2 | +15
-2 | T'approcher tout près de lui avec un sourire enjôleur -> 2 | +20
-3 | ""Dis donc, tu sors le grand jeu... Tu fais ça avec tous tes élèves ?"" -> 2 | +5
+2 | T'approcher tout près de lui avec un sourire enjôleur -> 2 | 0
+3 | ""Dis donc, tu sors le grand jeu... Tu fais ça avec tous tes élèves ?"" -> 2 | -10
 
 === SITUATION 2 ===
 Titre: Le verre de vin sur le canapé
@@ -437,8 +490,8 @@ Il plonge son regard noisette dans le tien, la voix plus basse, envoûtante :
 Il pose doucement sa main tiède sur ta cuisse.
 Choix:
 1 | Poser ta main sur la sienne et te pencher vers ses lèvres -> 3 | +25
-2 | Lui caresser doucement la nuque en murmurant : ""Montre-moi..."" -> 3 | +20
-3 | Boire une gorgée en le fixant intensément dans les yeux -> 3 | +15
+2 | Lui caresser doucement la nuque en murmurant : ""Montre-moi..."" -> 3 | 0
+3 | Boire une gorgée en le fixant intensément dans les yeux -> 3 | -10
 
 === SITUATION 3 ===
 Titre: La montée de tension intime
@@ -449,8 +502,8 @@ Sa respiration chaude caresse ton cou. D'un geste lent et sensuel, il commence �
 ""Je ne tiens plus {nom}... Dis-moi que tu me veux autant que je te veux...""
 Choix:
 1 | Fermer les yeux et le laisser t'embrasser passionnément -> 4 | +25
-2 | Glisser ta main sous sa chemise pour sentir son torse brûlant -> 4 | +25
-3 | Lui chuchoter au creux de l'oreille : ""Jules... J'ai un secret à t'avouer..."" -> 4 | +20
+2 | Glisser ta main sous sa chemise pour sentir son torse brûlant -> 4 | 0
+3 | Lui chuchoter au creux de l'oreille : ""Jules... J'ai un secret à t'avouer..."" -> 4 | -10
 
 === SITUATION 4 ===
 Titre: L'Arrestation Inattendue !

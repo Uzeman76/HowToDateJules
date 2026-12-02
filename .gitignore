@@ -1,15 +1,33 @@
-# Build & IDE artifacts
+# Build & IDE directories
 [Bb]in/
 [Oo]bj/
 .vs/
+.vs*/
 .idea/
+*.idea/
+.vscode/
+
+# User & temporary files
+*.user
+*.suo
+*.userosscache
+*.swp
+*.swx
+*.log
+*.tmp
+*.temp
+*.pdb
+.DS_Store
+Thumbs.db
+Desktop.ini
+desktop.ini
 
 # Sauvegardes locales du joueur
 sauvegarde.txt
 **/sauvegarde.txt
 
-# Copie racine de confort (l'exécutable officiel est dans Publish/)
+# Copie racine locale (l'exécutable publié officiel est dans Publish/HowToDateJules.exe)
 /HowToDateJules.exe
 
-# Fichiers personnels hors-projet
+# Fichiers hors-projet
 CV_Salma_El_Faik_Recherche_Pharma.pdf

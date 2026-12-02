@@ -481,6 +481,7 @@ public partial class MainWindow : Window
         _easterEggValidated = false;
 
         UpdateGenderButtonsVisual();
+        if (ExtendedGenderComboBox != null) ExtendedGenderComboBox.SelectedIndex = 0;
         CreationAlertBorder.Visibility = Visibility.Collapsed;
         CreationSpeechBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(255, 209, 102));
         CreationSpeechText.Text = "\"Salut ! Dis-moi comment tu t'appelles avant notre premier rendez-vous...\"";
@@ -490,14 +491,27 @@ public partial class MainWindow : Window
         PlayerNameInput.Focus();
     }
 
-    private void GenderBtnHomme_Click(object sender, RoutedEventArgs e) => SelectGender("Homme");
-    private void GenderBtnFemme_Click(object sender, RoutedEventArgs e) => SelectGender("Femme");
-    private void GenderBtnNb_Click(object sender, RoutedEventArgs e) => SelectGender("Non-binaire");
+    private void GenderBtnHomme_Click(object sender, RoutedEventArgs e) => SelectGender("Homme", resetCombo: true);
+    private void GenderBtnFemme_Click(object sender, RoutedEventArgs e) => SelectGender("Femme", resetCombo: true);
+    private void GenderBtnNb_Click(object sender, RoutedEventArgs e) => SelectGender("Non-binaire", resetCombo: true);
 
-    private void SelectGender(string gender)
+    private void ExtendedGenderComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || ExtendedGenderComboBox == null) return;
+        if (ExtendedGenderComboBox.SelectedIndex > 0 && ExtendedGenderComboBox.SelectedItem is ComboBoxItem item && item.Content is string label)
+        {
+            SelectGender(label, resetCombo: false);
+        }
+    }
+
+    private void SelectGender(string gender, bool resetCombo = false)
     {
         RetroAudioEngine.PlayClick();
         _selectedGender = gender;
+        if (resetCombo && ExtendedGenderComboBox != null)
+        {
+            ExtendedGenderComboBox.SelectedIndex = 0;
+        }
         UpdateGenderButtonsVisual();
     }
 
@@ -505,7 +519,7 @@ public partial class MainWindow : Window
     {
         StyleGenderBtn(GenderBtnHomme, _selectedGender == "Homme");
         StyleGenderBtn(GenderBtnFemme, _selectedGender == "Femme");
-        StyleGenderBtn(GenderBtnNb, _selectedGender == "Non-binaire");
+        StyleGenderBtn(GenderBtnNb, !string.IsNullOrEmpty(_selectedGender) && _selectedGender != "Homme" && _selectedGender != "Femme");
     }
 
     private static void StyleGenderBtn(Button btn, bool active)
@@ -696,9 +710,22 @@ public partial class MainWindow : Window
                 : "🌸 RENDEZ-VOUS AVEC JULES 🌸";
 
             IntroDateTitleText.Text = $"♥ {_currentScenarioData.DateTitle} ♥";
-            IntroWelcomeText.Text = isResuming && _currentSituationId != "1"
-                ? $"Bon retour {_player.Name} ({_player.Age} ans, {_player.Gender}) !\nReprise directe à la Scène {_currentSituationId} — Amour actuel : {_player.Affection}%."
-                : $"Bienvenue {_player.Name} ({_player.Age} ans, {_player.Gender}) !\nJules vous attend... Faites les bons choix pour conquérir son cœur !";
+            if (isResuming && _currentSituationId != "1")
+            {
+                IntroWelcomeText.Text = $"Bon retour {_player.Name} ({_player.Age} ans, {_player.Gender}) !\nReprise directe à la Scène {_currentSituationId} — Amour actuel : {_player.Affection}%.";
+            }
+            else if (_currentScenarioFile.Contains("parc", StringComparison.OrdinalIgnoreCase))
+            {
+                IntroWelcomeText.Text =
+                    $"Bienvenue {_player.Name} ({_player.Age} ans, {_player.Gender}) !\n\n" +
+                    "Cette rentrée universitaire devait être banale, jusqu'à ton arrivée dans le cours de Jules. " +
+                    "Brillant enseignant au charisme fou, il captive la salle dès ses premiers mots... " +
+                    "Dès qu'il pose les yeux sur toi, ton cœur rate un battement : il ne te laisse clairement pas indifférent(e) !";
+            }
+            else
+            {
+                IntroWelcomeText.Text = $"Lieu actuel : {_currentScenarioData.DateTitle} — Amour avec Jules : {_player.Affection}% ({ScenarioManager.GetStatusAffection(_player.Affection)}).";
+            }
 
             DateIntroOverlay.Visibility = Visibility.Visible;
             ChoicesOverlayPanel.Visibility = Visibility.Collapsed;
@@ -725,8 +752,21 @@ public partial class MainWindow : Window
     {
         if (!_currentScenarioData.Situations.TryGetValue(situationId, out var situation))
         {
-            ShowDateRecapScreen();
-            return;
+            if (situationId == "6" && _currentScenarioData.Situations.TryGetValue("EXAMEN", out var examSit))
+            {
+                situationId = "EXAMEN";
+                situation = examSit;
+            }
+            else if (situationId == "11" && _currentScenarioData.Situations.TryGetValue("4", out var coldSit))
+            {
+                situationId = "4";
+                situation = coldSit;
+            }
+            else
+            {
+                ShowDateRecapScreen();
+                return;
+            }
         }
 
         _currentSituationId = situationId;
@@ -1004,7 +1044,10 @@ public partial class MainWindow : Window
         else
         {
             RetroAudioEngine.PlayClick();
-            EnterSituation(_pendingTargetSituationId);
+            ShowReactionBanner("[~] Ce choix n'affecte pas Jules. Il faudra mieux agir la prochaine fois.", isPositive: false, isNeutralOrEnd: true);
+            _awaitingPostChoiceAdvance = true;
+            SceneAdvanceButton.Content = "CONTINUER ▶";
+            SceneAdvanceButton.Visibility = Visibility.Visible;
         }
     }
 
@@ -1170,7 +1213,23 @@ public partial class MainWindow : Window
             return;
         }
 
-        // 2. Scénario École
+        // 2. Scénario Examen (ou branche Examen dans le Parc)
+        if (lowerFile.Contains("exam") || situationId is "EXAMEN" or "7" or "8" or "9" or "10")
+        {
+            RetroAudioEngine.PlayBgm(BgmTrack.RomanceDay);
+            SetBackground("bg_ecole_classe.jpg");
+            SetParticleMode(ParticleMode.None);
+            string examSprite = situationId switch
+            {
+                "7" => "jules_blush",
+                "9" or "10" => "jules_sad",
+                _ => "jules_smile"
+            };
+            SetJulesSprite(SceneJulesImage, examSprite, animatePop: true);
+            return;
+        }
+
+        // 3. Scénario École
         if (lowerFile.Contains("ecole"))
         {
             RetroAudioEngine.PlayBgm(BgmTrack.RomanceDay);
