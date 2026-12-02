@@ -1,3 +1,6 @@
+using System.IO;
+using System.Text;
+
 namespace ConsoleApp2;
 
 public static class ScenarioManager
@@ -11,28 +14,27 @@ public static class ScenarioManager
     {
         string target = string.IsNullOrWhiteSpace(fileName) ? DefaultFileName : fileName;
 
-        // 1. Répertoire courant
+        // 1. Répertoire de l'exécutable
+        string appDirFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, target);
+        if (File.Exists(appDirFile)) return appDirFile;
+
+        // 2. Répertoire courant
         if (File.Exists(target)) return Path.GetFullPath(target);
 
-        // Si le nom par défaut "situation_parc.txt" n'existe pas, vérifier "situation.txt"
         if (target == DefaultFileName && File.Exists("situation.txt"))
         {
             return Path.GetFullPath("situation.txt");
         }
 
-        // 2. Sous-dossier ConsoleApp2
+        // 3. Sous-dossier ConsoleApp2
         string subfolderFile = Path.Combine("ConsoleApp2", target);
         if (File.Exists(subfolderFile)) return Path.GetFullPath(subfolderFile);
-
-        // 3. Répertoire de l'exécutable (bin/Debug/...)
-        string appDirFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, target);
-        if (File.Exists(appDirFile)) return appDirFile;
 
         // 4. Répertoire racine du projet source
         string projectSourceFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", target);
         if (File.Exists(projectSourceFile)) return Path.GetFullPath(projectSourceFile);
 
-        return Path.GetFullPath(target);
+        return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, target);
     }
 
     /// <summary>
@@ -47,7 +49,7 @@ public static class ScenarioManager
             return data;
         }
 
-        var lines = File.ReadAllLines(cheminFichier);
+        var lines = File.ReadAllLines(cheminFichier, Encoding.UTF8);
         Situation? currentSituation = null;
         var textBuffer = new List<string>();
         string currentSection = "";
@@ -70,7 +72,6 @@ public static class ScenarioManager
             var line = rawLine.Trim('\uFEFF', '\r');
             var trimmed = line.Trim();
 
-            // Méta-données globales du date en début de fichier
             if (currentSituation == null)
             {
                 if (trimmed.StartsWith("TITRE_DATE:", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("DATE:", StringComparison.OrdinalIgnoreCase))
@@ -85,7 +86,6 @@ public static class ScenarioManager
                 }
             }
 
-            // Détection d'un en-tête : "=== SITUATION 1 ===" ou "[SITUATION: 1]"
             if (trimmed.StartsWith("===") || trimmed.StartsWith("[SITUATION", StringComparison.OrdinalIgnoreCase))
             {
                 FinaliserSituationCourante();
@@ -174,7 +174,6 @@ public static class ScenarioManager
             targetPart = line[(arrowIndex + 2)..].Trim();
         }
 
-        // Format | +15 ou | -10
         int secondPipe = targetPart.IndexOf('|');
         if (secondPipe >= 0)
         {
@@ -186,7 +185,6 @@ public static class ScenarioManager
             targetPart = targetPart[..secondPipe].Trim();
         }
 
-        // Format [+15] ou [-10]
         int bracketStart = targetPart.IndexOf('[');
         int bracketEnd = targetPart.IndexOf(']');
         if (bracketStart >= 0 && bracketEnd > bracketStart)
@@ -231,30 +229,6 @@ public static class ScenarioManager
         };
     }
 
-    public static void AfficherJaugeAmour(int affection)
-    {
-        int totalHearts = 10;
-        int filledHearts = (int)Math.Round((affection / 100.0) * totalHearts);
-        filledHearts = Math.Clamp(filledHearts, 0, totalHearts);
-        int emptyHearts = totalHearts - filledHearts;
-
-        string full = new string('♥', filledHearts);
-        string empty = new string('♡', emptyHearts);
-        string status = GetStatusAffection(affection);
-
-        Console.Write("  Jauge d'Amour : [ ");
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.Write(full);
-        Console.ForegroundColor = ConsoleColor.DarkGray;
-        Console.Write(empty);
-        Console.ForegroundColor = ConsoleColor.Magenta;
-        Console.Write($" ] {affection}% ");
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine($"({status})");
-        Console.ResetColor();
-        Console.WriteLine();
-    }
-
     public static string GetStatusAffection(int affection)
     {
         return affection switch
@@ -267,356 +241,19 @@ public static class ScenarioManager
         };
     }
 
-    /// <summary>
-    /// Affiche le récapitulatif détaillé d'un date avec les bons et mauvais choix.
-    /// </summary>
-    public static void AfficherRecapitulatifDate(Player player, string dateTitle, List<ChoiceRecord> choixHistorique, int affectionDepart)
+    public static string GetRecapComment(int delta)
     {
-        int delta = player.Affection - affectionDepart;
-        int bonsChoix = choixHistorique.Count(c => c.EstBonChoix);
-        int mauvaisChoix = choixHistorique.Count(c => c.EstMauvaisChoix);
-
-        Console.WriteLine();
-        Console.ForegroundColor = ConsoleColor.Magenta;
-        Console.WriteLine("╔══════════════════════════════════════════════════════════════════════╗");
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine($"║          ♥ RÉCAPITULATIF DU RENDEZ-VOUS : {dateTitle.ToUpper()} ♥");
-        Console.ForegroundColor = ConsoleColor.Magenta;
-        Console.WriteLine("╚══════════════════════════════════════════════════════════════════════╝");
-        Console.ResetColor();
-
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        Typewriter.WriteLine("\nVos choix durant ce rendez-vous :");
-        Console.ResetColor();
-
-        if (choixHistorique.Count == 0)
-        {
-            Console.WriteLine("  (Aucun choix spécifique enregistré)");
-        }
-        else
-        {
-            foreach (var rec in choixHistorique)
-            {
-                if (rec.EstBonChoix)
-                {
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.Write("  [✓ BON CHOIX]     ");
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write($"\"{RemplacerVariables(rec.ChoiceText, player)}\" ");
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"(+{rec.AffectionChange}% ♥)");
-                }
-                else if (rec.EstMauvaisChoix)
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write("  [✗ MAUVAIS CHOIX] ");
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write($"\"{RemplacerVariables(rec.ChoiceText, player)}\" ");
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine($"({rec.AffectionChange}% 💔)");
-                }
-                else
-                {
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.Write("  [~ NEUTRE]        ");
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.WriteLine($"\"{RemplacerVariables(rec.ChoiceText, player)}\" (0%)");
-                }
-            }
-        }
-
-        Console.ForegroundColor = ConsoleColor.Magenta;
-        Console.WriteLine("\n----------------------------------------------------------------------");
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        string signe = delta >= 0 ? "+" : "";
-        Console.WriteLine($"  Bilan du rendez-vous : {signe}{delta}% d'amour ({bonsChoix} bon(s) choix, {mauvaisChoix} mauvais choix)");
-
-        AfficherJaugeAmour(player.Affection);
-
         if (delta > 0)
-        {
-            Console.ForegroundColor = ConsoleColor.Green;
-            Typewriter.WriteLine("  ♥ Jules repart le cœur battant, visiblement sous votre charme ! ♥\n", delayMs: 15);
-        }
-        else if (delta < 0)
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Typewriter.WriteLine("  💔 Jules semble un peu perplexe ou blessé par certaines de vos réponses... 💔\n", delayMs: 15);
-        }
-        else
-        {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Typewriter.WriteLine("  ~ Un date agréable, mais Jules attend encore d'être surpris ! ~\n", delayMs: 15);
-        }
-        Console.ResetColor();
-        Console.ForegroundColor = ConsoleColor.Magenta;
-        Console.WriteLine("----------------------------------------------------------------------\n");
-        Console.ResetColor();
-    }
-
-    /// <summary>
-    /// Exécute une série de rendez-vous / situations avec récapitulatif entre chaque lieu.
-    /// </summary>
-    public static void JouerScenario(Player player, string? cheminInitial = null)
-    {
-        VerifierFichiersScenariosParDefaut();
-
-        string? scenarioCourant = cheminInitial ?? player.CurrentScenario;
-
-        while (!string.IsNullOrWhiteSpace(scenarioCourant))
-        {
-            string path = GetScenarioFilePath(scenarioCourant);
-
-            if (!File.Exists(path))
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Typewriter.WriteLine($"[Erreur] Impossible de trouver le scénario '{scenarioCourant}'.\n");
-                Console.ResetColor();
-                break;
-            }
-
-            var scenarioData = LireFichierScenario(path);
-            if (scenarioData.Situations.Count == 0)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Typewriter.WriteLine($"[Erreur] Aucune situation valide dans '{path}'.\n");
-                Console.ResetColor();
-                break;
-            }
-
-            int affectionDepart = player.Affection;
-            var choixHistorique = new List<ChoiceRecord>();
-            string currentId = "1";
-
-            // Si le joueur a une sauvegarde au milieu de ce scénario, reprendre à cet endroit précis
-            if (!string.IsNullOrWhiteSpace(player.CurrentSituationId) && scenarioData.Situations.ContainsKey(player.CurrentSituationId))
-            {
-                currentId = player.CurrentSituationId;
-                if (currentId != "1")
-                {
-                    Console.ForegroundColor = ConsoleColor.Cyan;
-                    Typewriter.WriteLine($"\n[✓] Reprise automatique de votre partie : {scenarioData.DateTitle} (Scène {currentId}) !\n", delayMs: 10);
-                    Console.ResetColor();
-                }
-            }
-            else if (!scenarioData.Situations.ContainsKey(currentId))
-            {
-                currentId = scenarioData.Situations.Keys.First();
-            }
-
-            string? prochainFichier = scenarioData.DefaultNextScenario;
-
-            // Boucle des scènes de ce date
-            while (true)
-            {
-                if (!scenarioData.Situations.TryGetValue(currentId, out var situation))
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Typewriter.WriteLine($"[Erreur] La situation '{currentId}' n'existe pas.\n");
-                    Console.ResetColor();
-                    break;
-                }
-
-                // Sauvegarder immédiatement la progression sur la scène courante
-                player.CurrentScenario = Path.GetFileName(path);
-                player.CurrentSituationId = currentId;
-                player.CurrentDateTitle = scenarioData.DateTitle;
-                SaveManager.Save(player);
-
-                Console.WriteLine();
-                Console.ForegroundColor = ConsoleColor.Magenta;
-                Console.WriteLine("========================================================");
-                if (!string.IsNullOrWhiteSpace(situation.Title))
-                {
-                    Console.ForegroundColor = ConsoleColor.Cyan;
-                    Typewriter.WriteLine($"  ♥ {RemplacerVariables(situation.Title, player)} ♥", delayMs: 15);
-                    Console.ForegroundColor = ConsoleColor.Magenta;
-                    Console.WriteLine("--------------------------------------------------------");
-                }
-
-                AfficherJaugeAmour(player.Affection);
-
-                Console.ForegroundColor = ConsoleColor.White;
-                string texteFormate = RemplacerVariables(situation.Text, player);
-                Typewriter.WriteLine(texteFormate);
-                Console.WriteLine();
-
-                // Si la scène est une fin de date
-                if (situation.IsEnding)
-                {
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    if (!string.IsNullOrWhiteSpace(situation.EndingMessage))
-                    {
-                        Typewriter.WriteLine($"[FIN DU LIEU] {RemplacerVariables(situation.EndingMessage, player)}\n");
-                    }
-                    Console.ForegroundColor = ConsoleColor.Magenta;
-                    Console.WriteLine("========================================================");
-                    Console.ResetColor();
-
-                    if (!string.IsNullOrWhiteSpace(situation.NextScenarioFile))
-                    {
-                        prochainFichier = situation.NextScenarioFile;
-                    }
-
-                    player.CurrentSituationId = currentId;
-                    SaveManager.Save(player);
-                    break;
-                }
-
-                // Choix possibles
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Typewriter.WriteLine("Que décides-tu de faire ?", delayMs: 15);
-                foreach (var choice in situation.Choices)
-                {
-                    Typewriter.WriteLine($"   [{choice.Number}] {RemplacerVariables(choice.Text, player)}", delayMs: 15);
-                }
-                Console.WriteLine();
-
-                // Saisie
-                while (true)
-                {
-                    Typewriter.FlushInput();
-                    Console.ForegroundColor = ConsoleColor.Yellow;
-                    Typewriter.Write(">> Ton choix : ", delayMs: 10);
-                    Console.ForegroundColor = ConsoleColor.White;
-
-                    string? saisie = Console.ReadLine()?.Trim('\uFEFF', ' ', '\t', '\r', '\n');
-                    if (saisie == null && Console.IsInputRedirected)
-                    {
-                        saisie = "1";
-                        Console.WriteLine(saisie);
-                    }
-
-                    if (int.TryParse(saisie, out int choixNum))
-                    {
-                        var choixSelectionne = situation.Choices.FirstOrDefault(c => c.Number == choixNum);
-                        if (choixSelectionne != null)
-                        {
-                            // Enregistrer le choix dans l'historique pour le récapitulatif
-                            choixHistorique.Add(new ChoiceRecord
-                            {
-                                SceneTitle = situation.Title,
-                                ChoiceText = choixSelectionne.Text,
-                                AffectionChange = choixSelectionne.AffectionChange
-                            });
-
-                            // Impact d'affection
-                            if (choixSelectionne.AffectionChange != 0)
-                            {
-                                player.Affection = Math.Clamp(player.Affection + choixSelectionne.AffectionChange, 0, 100);
-
-                                if (choixSelectionne.AffectionChange > 0)
-                                {
-                                    Console.ForegroundColor = ConsoleColor.Green;
-                                    Typewriter.WriteLine($"\n[♥ Jules a adoré cette réponse ! (+{choixSelectionne.AffectionChange}% d'amour)]\n", delayMs: 10);
-                                }
-                                else
-                                {
-                                    Console.ForegroundColor = ConsoleColor.Red;
-                                    Typewriter.WriteLine($"\n[💔 Jules n'a pas trop aimé cette réponse... ({choixSelectionne.AffectionChange}% d'amour)]\n", delayMs: 10);
-                                }
-                                Console.ResetColor();
-
-                                if (!Console.IsInputRedirected)
-                                {
-                                    Thread.Sleep(300);
-                                }
-                            }
-
-                            currentId = choixSelectionne.TargetSituationId;
-                            break;
-                        }
-                    }
-
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Typewriter.WriteLine("[X] Choix invalide. Tape le numéro correspondant à ton choix.\n", delayMs: 10);
-                    Console.ResetColor();
-                }
-            }
-
-            // AFFICHER LE RÉCAPITULATIF DU DATE
-            AfficherRecapitulatifDate(player, scenarioData.DateTitle, choixHistorique, affectionDepart);
-
-            // Passage au date suivant ou fin
-            if (!string.IsNullOrWhiteSpace(prochainFichier))
-            {
-                player.CurrentScenario = prochainFichier;
-                player.CurrentSituationId = "1"; // Le prochain lieu commence à la scène 1
-                SaveManager.Save(player);
-
-                Console.ForegroundColor = ConsoleColor.Cyan;
-                Typewriter.WriteLine("Appuyez sur n'importe quelle touche pour passer au prochain lieu...\n", delayMs: 15);
-                Console.ResetColor();
-                if (!Console.IsInputRedirected)
-                {
-                    Console.ReadKey(intercept: true);
-                }
-                scenarioCourant = prochainFichier;
-            }
-            else
-            {
-                // Plus d'autres dates : toute l'aventure est terminée !
-                player.EstJeuTermine = true;
-                player.CurrentSituationId = currentId;
-                SaveManager.Save(player);
-                scenarioCourant = null;
-
-                // Affichage du grand générique de fin officiel de la Police Nationale !
-                AfficherGeneriquePolice(player);
-            }
-        }
-    }
-
-    public static void AfficherGeneriquePolice(Player player)
-    {
-        Console.WriteLine("\n");
-        Console.ForegroundColor = ConsoleColor.Blue;
-        Console.Write("  [ 🚨 PIN-PON ");
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.Write("PIN-PON 🚨 ] ");
-        Console.ForegroundColor = ConsoleColor.White;
-        Console.WriteLine("-- INTERVENTION POLICE NATIONALE TERMINÉE --\n");
-        Console.ResetColor();
-
-        Console.ForegroundColor = ConsoleColor.Blue;
-        Console.WriteLine("╔══════════════════════════════════════════════════════════════════════════════╗");
-        Console.ForegroundColor = ConsoleColor.White;
-        Console.WriteLine("║            RÉPUBLIQUE FRANÇAISE - MINISTÈRE DE L'INTÉRIEUR                  ║");
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine("║                 DIRECTION GÉNÉRALE DE LA POLICE NATIONALE                   ║");
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine("║                   BRIGADE DE CONTRÔLE DES ENSEIGNANTS                        ║");
-        Console.ForegroundColor = ConsoleColor.Blue;
-        Console.WriteLine("╠══════════════════════════════════════════════════════════════════════════════╣");
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine("║                              RAPPORT D'ENQUÊTE                               ║");
-        Console.ForegroundColor = ConsoleColor.White;
-        Console.WriteLine($"║  Agent sous couverture : Capitaine {player.Name,-47} ║");
-        Console.WriteLine($"║  Profil utilisé        : {player.Gender}, {player.Age} ans{"",-45} ║");
-        Console.WriteLine("║  Cible neutralisée     : Jules D. (alias \"Le Beau Jules\")                    ║");
-        Console.WriteLine("║  Chef d'inculpation    : Séduction illicite d'élève et charme aggravé        ║");
-        Console.WriteLine($"║  Taux d'Amour Infiltré : {player.Affection}% ({GetStatusAffection(player.Affection)}){"",-42} ║");
-        Console.WriteLine("║  Verdict               : Coupable ! Placé en garde à vue immédiate           ║");
-        Console.ForegroundColor = ConsoleColor.Blue;
-        Console.WriteLine("╠══════════════════════════════════════════════════════════════════════════════╣");
-        Console.ForegroundColor = ConsoleColor.Magenta;
-        Console.WriteLine("║                             CRÉDITS DU JEU                                  ║");
-        Console.ForegroundColor = ConsoleColor.White;
-        Console.WriteLine("║  Une production originale : POLICE NATIONALE                                ║");
-        Console.WriteLine("║  Supervision des mœurs    : BRIGADE DE CONTRÔLE DES ENSEIGNANTS             ║");
-        Console.WriteLine("║  Véhicule d'intervention  : Fourgon sérigraphié aux gyrophares hurlants      ║");
-        Console.WriteLine("║  Accusé sous les verrous  : Le pauvre Jules en caleçon                      ║");
-        Console.ForegroundColor = ConsoleColor.Blue;
-        Console.WriteLine("╚══════════════════════════════════════════════════════════════════════════════╝");
-        Console.ResetColor();
-
-        Console.ForegroundColor = ConsoleColor.Green;
-        Typewriter.WriteLine("\n\"Le devoir avant les sentiments. Aucun professeur charmeur n'échappe à la loi.\"\n", delayMs: 15);
-        Console.ResetColor();
+            return "♥ Jules repart le cœur battant, visiblement sous votre charme ! ♥";
+        if (delta < 0)
+            return "💔 Jules semble un peu perplexe ou blessé par certaines de vos réponses... 💔";
+        return "~ Un date agréable, mais Jules attend encore d'être surpris ! ~";
     }
 
     public static string RemplacerVariables(string template, Player player)
     {
+        if (string.IsNullOrEmpty(template)) return string.Empty;
+
         return template
             .Replace("{nom}", player.Name, StringComparison.OrdinalIgnoreCase)
             .Replace("{joueur}", player.Name, StringComparison.OrdinalIgnoreCase)
@@ -703,13 +340,13 @@ Vous marchez côte à côte en discutant de tout et de rien. La complicité est 
 Fin: Fin d'un merveilleux rendez-vous au parc !
 Suivant: situation_ecole.txt
 ";
-        File.WriteAllText(path, contenu, System.Text.Encoding.UTF8);
+        File.WriteAllText(path, contenu, Encoding.UTF8);
     }
 
     public static void CreerFichierEcole(string path)
     {
         string contenu = @"TITRE_DATE: Une Journée à l'École
-SUIVANT: 
+SUIVANT: situation_maison.txt
 
 === SITUATION 1 ===
 Titre: Retrouvailles dans le couloir
@@ -770,7 +407,7 @@ Il prend tes deux mains dans les siennes :
 Fin: GRAND SUCCÈS AMOUREUX ♥ - Jules t'invite chez lui pour un date intime !
 Suivant: situation_maison.txt
 ";
-        File.WriteAllText(path, contenu, System.Text.Encoding.UTF8);
+        File.WriteAllText(path, contenu, Encoding.UTF8);
     }
 
     public static void CreerFichierMaison(string path)
@@ -842,6 +479,6 @@ Tu lui réponds froidement en rangeant tes lunettes de soleil :
 ""Désolé Jules... Mais le devoir de la République passe avant les rencards.""
 Fin: ARRESTATION RÉUSSIE - Jules a été transféré au commissariat central ! Score final de l'opération : {amour}%.
 ";
-        File.WriteAllText(path, contenu, System.Text.Encoding.UTF8);
+        File.WriteAllText(path, contenu, Encoding.UTF8);
     }
 }

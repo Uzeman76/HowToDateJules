@@ -1,108 +1,59 @@
 # ♥ HowToDateJules ♥
-> *Le simulateur de séduction officiel en console !*
+> *Le simulateur de séduction officiel — Édition Visual Novel Japonais Pixel Art (WPF) !*
 
-Bienvenue dans **How To Date Jules**, un visual novel / jeu de drague textuel en console développé en C# (.NET). Vous y incarnez un personnage qui tente de conquérir le cœur de Jules à travers différents rendez-vous et situations interactives. Vos choix influenceront directement la jauge d'amour de Jules et détermineront l'issue de votre histoire d'amour !
-
----
-
-## 📑 Sommaire
-- [✨ Fonctionnalités Principales](#-fonctionnalités-principales)
-- [💖 Système de Jauge d'Amour](#-système-de-jauge-damour)
-- [💾 Système de Sauvegarde & Reprise Continue](#-système-de-sauvegarde--reprise-continue)
-- [📜 Moteur de Scénario Textuel](#-moteur-de-scénario-textuel)
-- [📂 Structure du Projet](#-structure-du-projet)
-- [🚀 Installation & Lancement](#-installation--lancement)
-- [✍️ Comment Créer de Nouveaux Scénarios](#️-comment-créer-de-nouveaux-scénarios)
+Bienvenue dans **How To Date Jules**, un visual novel / dating sim en **Pixel Art japonais** développé en **C# / WPF (.NET 11)**. Vous y incarnez un personnage qui tente de conquérir le cœur de Jules à travers différents rendez-vous et situations interactives. Vos choix influenceront directement la jauge d'amour de Jules et détermineront l'issue (explosive !) de votre histoire !
 
 ---
 
 ## ✨ Fonctionnalités Principales
 
-### 🎮 Défilement Rétro façon Pokémon (`Typewriter`)
-- **Effet machine à écrire** lettre par lettre (~25 ms/caractère) pour une immersion rétro digne des RPG Game Boy.
-- **Pauses expressives** sur la ponctuation (virgules, points, points d'exclamation/interrogation).
-- **Passage rapide (*Skip*)** : Appuyez sur n'importe quelle touche (Espace, Entrée...) pour afficher immédiatement la suite du texte.
-- **Tampon sécurisé (`FlushInput`)** : Les touches pressées pour passer le texte ne polluent pas vos saisies de choix.
+### 🌸 Interface Visual Novel Japonais en Pixel Art (WPF)
+- **7 décors Pixel Art dédiés (16:9)** : Colline aux cerisiers au coucher du soleil, Parc fleuri & stand de glaces, Couloir des casiers, Salle de TP de sciences, Toit du lycée, Appartement tamisé aux bougies, et Scène d'intervention de la Police Nationale.
+- **6 sprites expressifs de Jules** : Souriant, charmeur/clin d'œil, rougissant, blessé/triste, tenue de soirée intime, et paniqué menotté en caleçon à cœurs.
+- **Effets visuels dynamiques** : Pluie de pétales de sakura, lueurs de bougies flottantes, tremblement d'écran (`CLAC !` / `BOOOOOOM !`), gyrophares bleu/rouge et glissement fluide de Jules lors de l'affichage des choix.
+- **Mode Plein Écran (`F11`)** et mise à l'échelle nette (`NearestNeighbor`).
+
+### 🎵 Moteur Audio 8-bit / 16-bit Synthétisé (`RetroAudioEngine`)
+- **Musiques chiptune intégrées** générées en mémoire selon le lieu (Écran titre, Romance de jour, Soirée intime, Assaut de police).
+- **Effets sonores rétro** : Bips vocaux lors du défilement machine à écrire façon Pokémon/Visual Novel, jingles bonus/malus d'amour (`♥` / `💔`), explosion de porte et sirène `Pin-Pon` (activables/coupables via `M` ou le bouton `🔊 SON`).
 
 ### 👤 Personnalisation du Joueur & Easter Eggs de l'Âge
-- Choix du **Nom**, de **l'Âge** et du **Sexe** (*Homme*, *Femme*, *Non-binaire*).
+- Fiche d'inscription façon carnet d'élève japonais (`生徒手帳`) : **Nom**, **Âge** et **Sexe** (*Homme*, *Femme*, *Non-binaire*) avec Jules qui réagit en direct.
 - **Easter Eggs Humoristiques sur l'Âge** :
   - *Moins de 18 ans* :
-    - 1ère tentative : `Je vais appeler les flics , le beau Jules ne fréquente pas les mineurs` (refusé).
+    - 1ère tentative : `Je vais appeler les flics , le beau Jules ne fréquente pas les mineurs` (refusé, Jules paniqué + sirène).
     - 2ème tentative : `Oh après tout l'age n'est qu'un concept moderne établie par des gens trop peu ouvert d'esprit` (validé !).
   - *Plus de 65 ans* :
     - 1ère tentative : `Désolé mais le beau Jules ne mange pas de pomme Granny` (refusé).
     - 2ème tentative : `Bon allé pourquoi pas se laisser une petite chance, on peut se trouver un point commun` (validé !).
 
-### 🗺️ Multi-Dates & Enchaînement des Lieux
-- Le jeu gère une suite de plusieurs rendez-vous dans des fichiers distincts :
-  1. **Le Date au Parc** (`situation_parc.txt`) : La rencontre fortuite, le café renversé, le stand de glaces.
-  2. **Une Journée à l'École** (`situation_ecole.txt`) : Retrouvailles devant les casiers, TP de sciences en binôme, confession sous les cerisiers.
-  3. **Soirée Intime chez Jules** (`situation_maison.txt`) : L'ambiance feutrée, le verre sur le canapé, la tension intime... jusqu'au grand coup de filet de la **Brigade de Contrôle des Enseignants** !
-- Transition automatique et fluide d'un lieu au suivant dès la fin d'un rendez-vous.
+### 🗺️ Multi-Dates, Bilan Amoureux & Grand Coup de Théâtre
+1. **Le Date au Parc** (`situation_parc.txt`) : La rencontre fortuite, le café renversé, le stand de glaces.
+2. **Une Journée à l'École** (`situation_ecole.txt`) : Retrouvailles devant les casiers, TP de sciences en binôme, toit de l'école et confession sous les cerisiers.
+3. **Soirée Intime chez Jules** (`situation_maison.txt`) : L'ambiance feutrée, le verre sur le canapé... jusqu'au grand coup de filet de la **Brigade de Contrôle des Enseignants** et au **Rapport d'Enquête Officiel de la Police Nationale** !
+- **Tableau Récapitulatif de fin de date** : Liste des `[✓ BON CHOIX]`, `[✗ MAUVAIS CHOIX]`, `[~ NEUTRE]`, évolution nette d'amour et réaction de Jules.
 
-### 🚨 Le Grand Coup de Théâtre & Crédits Officiels
-- À l'apogée du date intime chez Jules, le joueur révèle sa véritable identité : **Capitaine sous couverture de la Brigade de Contrôle des Enseignants**.
-- Assaut des forces d'intervention, arrestation de Jules en caleçon et générique de fin aux couleurs de la **Police Nationale** !
-
-### 📊 Tableau Récapitulatif de Fin de Date
-À la fin de chaque lieu, un bilan complet s'affiche :
-- `[✓ BON CHOIX]` : Choix ayant augmenté l'amour de Jules (`+X% ♥`).
-- `[✗ MAUVAIS CHOIX]` : Choix ayant refroidi Jules (`-X% 💔`).
-- `[~ NEUTRE]` : Choix sans impact.
-- **Bilan chiffré du date** : Évolution nette de l'affection (`+35% d'amour`) et commentaire personnalisé de Jules selon vos performances.
+### 💖 Système de Jauge d'Amour & Sauvegarde Continue (`sauvegarde.txt`)
+- Jauge à **10 cœurs Pixel Art** démarrant à **20%** (*❄️ Froid & Distant*, *💭 Intrigué*, *😊 Complice*, *💖 Coup de cœur*, *💘 Fou amoureux !*).
+- **Sauvegarde automatique scène par scène** dans `sauvegarde.txt` avec reprise immédiate sur l'écran titre.
 
 ---
 
-## 💖 Système de Jauge d'Amour
+## 🚀 Lancement Rapide
 
-Jules possède une jauge d'affection qui démarre à **20%** (*Intrigué*) et varie entre **0%** et **100%** selon vos répliques.
+### Option 1 : Exécutable autonome Windows (`.exe`)
+Double-cliquez directement sur **`Publish/HowToDateJules.exe`** (aucune installation requise).
 
-```text
-Jauge d'Amour : [ ♥♥♥♥♥♥♡♡♡♡ ] 55% (😊 Complice)
+### Option 2 : Depuis le code source (.NET SDK 11.0)
+```bash
+dotnet run --project ConsoleApp2
 ```
 
-| Paliers d'Affection | Statut de la Relation | Réaction de Jules |
-| :--- | :--- | :--- |
-| **0% à 19%** | ❄️ *Froid & Distant* | Jules est distant et peut s'enfuir (Game Over). |
-| **20% à 39%** | 💭 *Intrigué* | Curieux d'en savoir plus sur vous. |
-| **40% à 59%** | 😊 *Complice* | La conversation coule de source, les sourires s'installent. |
-| **60% à 79%** | 💖 *Coup de cœur* | Jules commence sérieusement à craquer pour vous. |
-| **80% à 100%** | 💘 *Fou amoureux !* | Jules est prêt à vous déclarer sa flamme éternelle ! |
-
----
-
-## 💾 Système de Sauvegarde & Reprise Continue
-
-Le jeu intègre une persistance automatique dans le fichier **`sauvegarde.txt`** :
-
-```txt
-=== SAUVEGARDE HOW TO DATE JULES ===
-Nom: Camille
-Age: 21
-Sexe: Femme
-Affection: 55
-Scenario: situation_ecole.txt
-SituationId: 2
-TitreLieu: Une Journée à l'École
-JeuTermine: False
-Date: 2026-11-24 12:41:31
-```
-
-* **Reprise exacte de la partie** : Si vous fermez le jeu après la 1ère scène ou au milieu d'un date, le jeu reprendra **précisément à cette même scène** au redémarrage !
-* **Détection automatique au lancement** : Propose de reprendre la partie existante ou de créer un nouveau personnage.
-* **Fin de jeu** : Si l'aventure est terminée (`JeuTermine: True`), le jeu propose de revivre l'histoire depuis le début ou de créer une nouvelle partie.
-
----
-
-## 📜 Moteur de Scénario Textuel
-
-Les histoires sont écrites dans de simples fichiers texte `.txt`. Le moteur interprète les balises, applique les embranchements et substitue dynamiquement les variables :
-
-* `{nom}` / `{joueur}` : Le nom du joueur.
-* `{age}` : L'âge du joueur.
-* `{sexe}` : Le sexe du joueur.
-* `{amour}` / `{affection}` : Le score actuel d'amour avec Jules.
+### ⌨️ Contrôles en jeu
+- **`Clic gauche` / `Espace` / `Entrée`** : Passer l'effet machine à écrire (*Skip*) ou avancer au dialogue suivant.
+- **`Clic` ou touches `1` • `2` • `3`** : Sélectionner un choix de dialogue.
+- **`M`** : Activer / couper l'audio.
+- **`F11`** : Basculer en Plein Écran.
 
 ---
 
@@ -110,73 +61,21 @@ Les histoires sont écrites dans de simples fichiers texte `.txt`. Le moteur int
 
 ```text
 HowToDateJules/
-│
-├── ConsoleApp2/                      # Projet principal C# (.NET 11)
-│   ├── Program.cs                    # Point d'entrée, création de perso & menu principal
-│   ├── Player.cs                     # Modèle de données du joueur & progression
-│   ├── SaveManager.cs                # Gestion de la lecture/écriture dans sauvegarde.txt
-│   ├── ScenarioManager.cs            # Moteur de jeu (parsing, affichage, récap, dates)
-│   ├── Situation.cs                  # Modèles de scènes, choix et historique
-│   ├── Typewriter.cs                 # Moteur d'affichage texte rétro style Pokémon
-│   │
-│   ├── situation_parc.txt            # Scénario du 1er Date : Le Parc
-│   ├── situation_ecole.txt           # Scénario du 2nd Date : L'École
-│   └── situation.txt                 # Scénario par défaut (synchronisé avec le Parc)
-│
-├── README.md                         # Documentation complète du jeu
-└── ConsoleApp2.slnx                  # Fichier de solution
+├── ConsoleApp2/                      # Application WPF C# (.NET 11 Windows)
+│   ├── App.xaml / App.xaml.cs        # Configuration globale & styles Pixel Art
+│   ├── MainWindow.xaml / .cs         # Interface Visual Novel, animations & scènes
+│   ├── RetroAudioEngine.cs           # Synthétiseur audio 8-bit/16-bit en mémoire
+│   ├── ScenarioManager.cs            # Moteur de parsing des scénarios .txt
+│   ├── SaveManager.cs                # Lecture/écriture de sauvegarde.txt
+│   ├── Player.cs / Situation.cs      # Modèles de données joueur, scènes & choix
+│   ├── Assets/                       # Décors 16:9, sprites transparents de Jules & icône
+│   └── situation_*.txt               # Fichiers de scénarios modifiables
+├── Publish/
+│   └── HowToDateJules.exe            # Exécutable autonome prêt à lancer
+├── README.md
+└── ConsoleApp2.slnx
 ```
 
 ---
 
-## 🚀 Installation & Lancement
-
-### Prérequis
-- [.NET SDK](https://dotnet.microsoft.com/download) (version 8.0, 9.0 ou 11.0 installée sur votre machine).
-
-### Lancer le jeu
-Ouvrez un terminal dans le dossier du projet et tapez :
-
-```bash
-dotnet run --project ConsoleApp2
-```
-
-Ou ouvrez la solution dans votre IDE préféré (**Visual Studio**, **JetBrains Rider**, ou **VS Code**) et lancez le projet `ConsoleApp2`.
-
----
-
-## ✍️ Comment Créer de Nouveaux Scénarios
-
-Pour créer un nouveau date (par exemple `situation_cinema.txt`), créez simplement un fichier texte avec la structure suivante :
-
-```txt
-TITRE_DATE: Soirée au Cinéma
-SUIVANT: situation_restaurant.txt
-
-=== SITUATION 1 ===
-Titre: Le choix du film
-Texte:
-Tu retrouves Jules devant les affiches lumineuses du cinéma.
-"Salut {nom} ! Quel genre de film te tente ce soir ?"
-Choix:
-1 | "Un film romantique... pour être dans l'ambiance !" -> 2 | +20
-2 | "Un film d'horreur, comme ça tu pourras me protéger." -> 2 | +15
-3 | "Peu importe, tant qu'il y a du popcorn." -> 3 | -10
-
-=== SITUATION 2 ===
-Titre: La salle obscure
-Texte:
-Vous vous installez côte à côte au dernier rang...
-...
-Fin: Fin d'une merveilleuse séance de cinéma !
-Suivant: situation_restaurant.txt
-```
-
-### Règles de syntaxe des choix :
-- `Numéro | Texte du choix -> ID_CIBLE | +VALEUR` *(Bonus d'amour)*
-- `Numéro | Texte du choix -> ID_CIBLE | -VALEUR` *(Malus d'amour)*
-- `Numéro | Texte du choix -> ID_CIBLE` *(Choix neutre)*
-
----
-
-*Développé avec amour pour séduire Jules ♥*
+*Développé avec amour (et sous couverture) pour séduire Jules ♥*

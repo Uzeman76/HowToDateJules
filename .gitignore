@@ -1,0 +1,15 @@
+# Build & IDE artifacts
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+
+# Sauvegardes locales du joueur
+sauvegarde.txt
+**/sauvegarde.txt
+
+# Copie racine de confort (l'exécutable officiel est dans Publish/)
+/HowToDateJules.exe
+
+# Fichiers personnels hors-projet
+CV_Salma_El_Faik_Recherche_Pharma.pdf

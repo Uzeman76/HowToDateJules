@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace ConsoleApp2;
 
 public static class SaveManager
@@ -17,7 +19,7 @@ public static class SaveManager
             return appDirFile;
         }
 
-        return Path.GetFullPath(SaveFileName);
+        return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, SaveFileName);
     }
 
     public static bool SaveExists() => File.Exists(GetSavePath());
@@ -40,7 +42,7 @@ public static class SaveManager
             $"Date: {player.SaveDate:yyyy-MM-dd HH:mm:ss}"
         ];
 
-        File.WriteAllLines(GetSavePath(), lines);
+        File.WriteAllLines(GetSavePath(), lines, System.Text.Encoding.UTF8);
     }
 
     public static Player? Load()
@@ -50,13 +52,13 @@ public static class SaveManager
 
         try
         {
-            var lines = File.ReadAllLines(path);
+            var lines = File.ReadAllLines(path, System.Text.Encoding.UTF8);
             var player = new Player();
 
             foreach (var rawLine in lines)
             {
                 var line = rawLine.Trim();
-                if (string.IsNullOrWhiteSpace(line) || line.StartsWith("=")) continue;
+                if (string.IsNullOrWhiteSpace(line) || line.StartsWith('=')) continue;
 
                 int colonIndex = line.IndexOf(':');
                 if (colonIndex < 0) continue;
@@ -100,11 +102,8 @@ public static class SaveManager
 
             return player;
         }
-        catch (Exception ex)
+        catch
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"[Erreur] Impossible de lire la sauvegarde : {ex.Message}");
-            Console.ResetColor();
             return null;
         }
     }

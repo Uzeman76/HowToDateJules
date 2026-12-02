@@ -1,11 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <OutputType>Exe</OutputType>
-        <TargetFramework>net11.0</TargetFramework>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net11.0-windows</TargetFramework>
+        <UseWPF>true</UseWPF>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <AssemblyName>HowToDateJules</AssemblyName>
+        <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
+        <Title>How To Date Jules - Pixel Romance Edition</Title>
+        <Product>How To Date Jules</Product>
+        <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+        <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+        <NoWarn>$(NoWarn);NETSDK1244</NoWarn>
     </PropertyGroup>
+
+    <ItemGroup>
+        <Resource Include="Assets\Backgrounds\*.jpg" />
+        <Resource Include="Assets\Sprites\*.png" />
+        <Resource Include="Assets\app_icon.ico" />
+    </ItemGroup>
 
     <ItemGroup>
         <None Update="situation*.txt">
